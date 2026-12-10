@@ -1,0 +1,11 @@
+/* Desain Nazarick Emas — token resmi v2 */
+:root {
+  --nazarick-black: #0b0b0e;
+  --nazarick-gold: #c9a227;
+  --nazarick-gold-bright: #d4af37;
+  --nazarick-ivory: #f5f1e6;
+  --nazarick-purple: #2a1a3a;
+  --nazarick-font-title: "Cinzel", serif;
+  --nazarick-font-body: "Spectral", serif;
+  --nazarick-text-min: 20px;
+}
