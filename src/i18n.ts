@@ -9,7 +9,7 @@ const translations: Readonly<Record<string, string>> = english;
 function loadLanguage(): AppLanguage {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === "id" || saved === "zh-CN" || saved === "en") return saved;
+    if (saved === "id" || saved === "en") return saved; // zh-CN lama dimigrasi ke Indonesia
   } catch {
   }
   return "id"; // Nazarick v2: Bahasa Indonesia bawaan

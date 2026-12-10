@@ -27,6 +27,9 @@ for (const m of main.matchAll(/\bt(?:Html)?\(\s*"((?:[^"\\]|\\.)*)"/g)) {
 for (const [key, value] of Object.entries(id)) {
   if (cjk.test(value)) failures.push(`nilai id masih Mandarin: ${key} -> ${value}`);
 }
+if (main.includes('value="zh-CN"') || !main.includes('value !== "id"')) {
+  failures.push("pemilih bahasa masih menawarkan/menolak Bahasa Indonesia");
+}
 if (!main.includes('value="id" lang="id"')) {
   failures.push("pilihan Bahasa Indonesia tidak ada di pemilih bahasa");
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseProgres, parseAgenda, ringkasanProgres, bacaPanel, KUNCI_PROGRES } from "../src/nazarick-v2/panels.js";
+import { parseProgres, parseAgenda, ringkasanProgres, bacaPanel, statusSelesai, KUNCI_PROGRES } from "../src/nazarick-v2/panels.js";
 
 const progres = parseProgres(JSON.stringify([
   {
@@ -35,4 +35,9 @@ assert.ok(
   theme.includes("padding-top: calc(max(env(safe-area-inset-top, 0px), 32px) + 10px)"),
   "header panel di bawah status bar (safe-area inset)"
 );
+for (const [status, hasil] of [
+  ["Selesai", true], ["Selesai terverifikasi", true], [" selesai ", true], [true, true],
+  ["Belum selesai", false], ["Tidak selesai", false], ["Selesai sebagian", false],
+  ["Menunggu bukti", false], ["Berjalan", false], ["Belum mulai", false], ["", false], [null, false],
+]) assert.equal(statusSelesai(status), hasil, `statusSelesai(${JSON.stringify(status)})`);
 console.log("test-v2-panels: semua lolos");

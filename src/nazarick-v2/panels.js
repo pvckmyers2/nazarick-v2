@@ -11,9 +11,12 @@ function teks(v) {
 }
 
 export function statusSelesai(status) {
-  const s = teks(status);
-  if (/belum|menunggu|berjalan/i.test(s)) return false;
-  return /selesai/i.test(s);
+  if (status === true) return true;
+  const s = teks(status).toLowerCase().replace(/\s+/g, " ");
+  // Hanya status tuntas persis yang dihitung selesai. Negasi / proses /
+  // "selesai sebagian" / "menunggu bukti" tidak boleh terbaca selesai
+  // hanya karena mengandung kata "selesai".
+  return ["selesai", "selesai terverifikasi", "done", "completed", "complete"].includes(s);
 }
 
 function daftarMentah(mentah) {
