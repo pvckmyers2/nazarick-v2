@@ -53,19 +53,27 @@ h1, h2, h3, .stage-title, .rail-brand {
 /* Header PROGRES / AGENDA: aset header emas Pandora dipakai apa adanya,
    latarnya disamakan #0B0B0E agar menyatu dengan app. */
 .nazarick-header-progres, .nazarick-header-agenda,
-[data-nazarick-header="progres"], [data-nazarick-header="agenda"] {
+.nazarick-header-tugas, .nazarick-header-arsip,
+[data-nazarick-header="progres"], [data-nazarick-header="agenda"],
+[data-nazarick-header="tugas"], [data-nazarick-header="arsip"] {
   background: #0B0B0E;
+  /* Header tidak boleh tertutup status bar: geser ke bawah safe-area,
+     dengan lantai 32px seperti mobile-shell (WebView Android bisa
+     melaporkan safe-area 0). Berlaku PROGRES/AGENDA/TUGAS/ARSIP. */
+  padding-top: calc(max(env(safe-area-inset-top, 0px), 32px) + 10px);
 }
 .nazarick-header-progres img, .nazarick-header-agenda img,
-[data-nazarick-header="progres"] img, [data-nazarick-header="agenda"] img {
+.nazarick-header-tugas img, .nazarick-header-arsip img,
+[data-nazarick-header="progres"] img, [data-nazarick-header="agenda"] img,
+[data-nazarick-header="tugas"] img, [data-nazarick-header="arsip"] img {
   display: block; max-width: 100%; height: auto; background: #0B0B0E;
 }
 /* Panel PROGRES / AGENDA — hanya lihat, tanpa ubah. */
 .nazarick-panel { position: fixed; inset: 0; z-index: 900; background: #0B0B0E; color: var(--nazarick-ivory); overflow-y: auto; font-family: var(--nazarick-font-body); }
-.nazarick-panel-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0B0B0E; border-bottom: 1px solid var(--nazarick-gold); }
+.nazarick-panel-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: calc(max(env(safe-area-inset-top, 0px), 32px) + 10px) calc(env(safe-area-inset-right, 0px) + 14px) 10px calc(env(safe-area-inset-left, 0px) + 14px); background: #0B0B0E; border-bottom: 1px solid var(--nazarick-gold); }
 .nazarick-panel-head img { height: 56px; width: auto; max-width: 82vw; object-fit: contain; background: #0B0B0E; }
 .nazarick-panel-tutup { background: transparent; border: 1px solid var(--nazarick-gold); color: var(--nazarick-gold-bright); border-radius: 8px; font-size: 22px; line-height: 1; padding: 4px 12px; cursor: pointer; }
-.nazarick-panel-isi { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+.nazarick-panel-isi { max-width: 860px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); display: grid; gap: 14px; }
 .nazarick-kartu { background: #121016; border: 1px solid #2e2838; border-radius: 12px; padding: 14px 16px; }
 .nazarick-kartu h3 { margin: 0 0 6px; }
 .nazarick-kartu ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }

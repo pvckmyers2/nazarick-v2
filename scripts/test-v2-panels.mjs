@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { parseProgres, parseAgenda, ringkasanProgres, bacaPanel, KUNCI_PROGRES } from "../src/nazarick-v2/panels.js";
 
 const progres = parseProgres(JSON.stringify([
@@ -26,4 +27,12 @@ assert.equal(agenda[0].selesai, false);
 
 assert.deepEqual(parseProgres("bukan json"), []);
 assert.deepEqual(bacaPanel({ getItem: () => null }, KUNCI_PROGRES, parseProgres), []);
+const theme = readFileSync("src/nazarick-v2/theme.css", "utf8");
+for (const nama of ["progres", "agenda", "tugas", "arsip"]) {
+  assert.ok(theme.includes(`[data-nazarick-header="${nama}"]`), `header ${nama} ada`);
+}
+assert.ok(
+  theme.includes("padding-top: calc(max(env(safe-area-inset-top, 0px), 32px) + 10px)"),
+  "header panel di bawah status bar (safe-area inset)"
+);
 console.log("test-v2-panels: semua lolos");
