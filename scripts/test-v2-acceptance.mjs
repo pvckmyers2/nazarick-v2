@@ -22,6 +22,10 @@ assert.deepEqual(targetMention("halo semua", ["Albedo", "CZ"]), ["Albedo", "CZ"]
 assert.equal(bolehMenutup({ ditugasi: ["CZ", "Titus"], sudahMelapor: ["CZ"] }), false);
 assert.equal(bolehMenutup({ ditugasi: ["CZ"], sudahMelapor: ["CZ"], kataSalim: "lanjut" }), false);
 assert.equal(bolehMenutup({ ditugasi: ["CZ"], sudahMelapor: ["CZ"] }), true);
+assert.equal(bolehMenutup({ ditugasi: ["CZ", "Titus"], sudahMelapor: ["CZ"], nyangkut: ["Titus"] }), true);
+assert.equal(bolehMenutup({ ditugasi: ["CZ"], sudahMelapor: ["CZ"], kataSalim: "belum kelar" }), false);
+assert.equal(bolehMenutup({ ditugasi: ["CZ"], sudahMelapor: ["CZ"], kataSalim: "lanjut lagi" }), false);
+assert.equal(bolehMenutup({ ditugasi: ["CZ"], sudahMelapor: [], kataSalim: "terus" }), false);
 
 // --- Kursi utas: tujuan salah = tidak kirim, alasan terlihat ---
 const kursi = buatKursiUtas({ akun: "Titus", utasId: "utas-titus", utasJudul: "Titus — Dewan Nazarick" });

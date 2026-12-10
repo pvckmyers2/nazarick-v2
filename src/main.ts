@@ -18,7 +18,10 @@ function localizeAccountAlias(alias: string | null | undefined): string {
   return clean === "已登录账号" ? t("已登录账号") : (alias ?? "");
 }
 import "./styles.css";
+import "./nazarick-v2/fonts.css";
 import "./nazarick-v2/theme.css";
+import { parseBackupJson, buatCadanganJson, rencanaPulihkan } from "./nazarick-v2/backup.js";
+import { buatKursiUtas, verifikasiTujuan, targetMention } from "./nazarick-v2/thread-seat.js";
 import { HEADER_DEWAN_EMAS } from "./nazarick-v2/assets";
 const splash = document.createElement("div");
 splash.id = "nazarick-splash";
@@ -405,6 +408,8 @@ type ModalMode =
       fileImportPassDraft: string;
       fileImportBusy?: boolean;
       importSummary?: SyncImportSummary | null;
+      v2BackupReport?: string;
+      v2RestoreBusy?: boolean;
       copyHint?: string;
       error?: string;
     }
@@ -5693,6 +5698,15 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         `;
             })()
           : `
+          <div class="sync-section">
+            <div class="sync-section-title">Cadangan &amp; Pulihkan (Nazarick)</div>
+            <div class="modal-hint">Cadangan JSON daftar akun, atau Pulihkan dari teks tempelan di kotak impor di bawah: JSON nazarick-backup v1 dipulihkan per akun (yang sudah ber-cookie dilewati, tidak dobel), teks .maam didekripsi backend dengan passphrase. Cookie tidak pernah tampil di frontend.</div>
+            <div class="sync-ops-row">
+              <button id="v2-cadangan-json-btn" class="btn primary" type="button" ${busyAny ? "disabled" : ""}>Cadangan JSON</button>
+              <button id="v2-pulihkan-btn" class="btn primary" type="button" ${busyAny || modal.v2RestoreBusy ? "disabled" : ""}>${modal.v2RestoreBusy ? "Memulihkan..." : "Pulihkan dari teks"}</button>
+            </div>
+            ${modal.v2BackupReport ? `<div class="modal-hint">${escapeHtml(modal.v2BackupReport)}</div>` : ""}
+          </div>
           <div class="sync-section">
             <div class="sync-section-title">${tHtml("导出加密备份（.maam）")}</div>
             <div class="modal-hint">${tHtml("AES-256-GCM 端到端加密包含所有账号、时区、群聊与 Cookie 登录态（代理配置按上方开关决定）。")}</div>
@@ -12490,6 +12504,30 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       );
       groupAutoChannels[gid] = chosenAutoChannels;
     }
+    // Kursi utas Nazarick v2: target dari @nama tegas (targetMention),
+    // binding utas tiap target diverifikasi sebelum kirim; binding rusak
+    // = pesan tidak dikirim dan alasan tampil, bukan gagal diam-diam.
+    // Anggota tanpa binding dibuatkan utas khusus saat kirim pertama.
+    try {
+      const namaDisebut = targetMention(combinedContent, membersForMention.map((m) => m.alias));
+      const targetKeys = inline.hasMention && !inline.isAll
+        ? inline.targets.filter((k) => namaDisebut.includes(resolveMemberMeta(state, k).alias))
+        : chosen.length > 0 ? chosen : (group?.members ?? []);
+      for (const key of targetKeys) {
+        const binding = (group?.threadBindings ?? []).find((tb) => sameAccountKey(tb.member, key));
+        if (!binding) continue;
+        const alias = resolveMemberMeta(state, key).alias;
+        const kursi = buatKursiUtas({ akun: alias, utasId: binding.threadUrl, utasJudul: alias });
+        verifikasiTujuan(kursi, { utasId: binding.threadUrl, utasJudul: alias });
+        if (!/^https:\/\//.test(binding.threadUrl)) {
+          throw new Error(`Kursi utas ${alias} rusak (${binding.threadUrl}); pesan tidak dikirim. Reset binding utas anggota itu dulu.`);
+        }
+      }
+    } catch (err) {
+      if (snapshot) snapshot = { ...snapshot, notice: String(err instanceof Error ? err.message : err) };
+      render();
+      return;
+    }
     groupSending = true;
     forceChatScrollBottomKeys.add(`group:${gid}`);
     groupDrafts[gid] = "";
@@ -14153,6 +14191,66 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       cur.copyHint = t("复制失败，请点击保存 .maam 文件");
     }
     render();
+  });
+
+  document.querySelector("#v2-cadangan-json-btn")?.addEventListener("click", () => {
+    const cur = modal;
+    if (cur.kind !== "sync") return;
+    const json = buatCadanganJson(state.accounts.map((a) => ({
+      name: localizeAccountAlias(a.alias), email: "", proxyUrl: a.proxyUrl, cookies: [],
+    })));
+    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "nazarick-cadangan.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    cur.v2BackupReport = `Cadangan JSON ${state.accounts.length} akun diunduh (tanpa cookie: cookie hanya di backend, cadangan penuh pakai .maam di bawah).`;
+    render();
+  });
+
+  document.querySelector("#v2-pulihkan-btn")?.addEventListener("click", async () => {
+    const cur = modal;
+    if (cur.kind !== "sync" || cur.v2RestoreBusy) return;
+    const teks = cur.fileImportJsonDraft.trim();
+    if (!teks) { cur.error = "Tempel dulu teks cadangan (JSON nazarick-backup atau .maam) di kotak impor di bawah."; render(); return; }
+    cur.v2RestoreBusy = true; cur.error = undefined; cur.v2BackupReport = undefined; render();
+    try {
+      if (teks.includes("MAAM_SYNC")) {
+        const res = await invoke<ImportSyncBundleResponse>("import_sync_bundle", {
+          bundleJson: teks, passphrase: cur.fileImportPassDraft, includeProxy: cur.includeProxy,
+        });
+        snapshot = res.snapshot; syncViewModeFromSnapshot(snapshot);
+        cur.v2BackupReport = "Pulihkan .maam selesai lewat backend.";
+      } else {
+        const akunCadangan = parseBackupJson(teks);
+        const rencana = rencanaPulihkan(akunCadangan, state.accounts.map((a) => ({
+          name: localizeAccountAlias(a.alias), email: "",
+          cookies: a.authState === "authenticated" ? [{ name: "sesi", value: "ada" }] : [],
+        })));
+        for (const akun of rencana.masuk) {
+          const rawCookies = akun.cookies
+            .map((c) => `${String(c.name ?? c.Name ?? "")}=${String(c.value ?? c.Value ?? "")}`)
+            .filter((kv) => !kv.startsWith("=")).join("; ");
+          const lama = state.accounts.find((a) => localizeAccountAlias(a.alias) === akun.name);
+          if (lama) {
+            snapshot = await invoke<ManagerSnapshot>("import_account_cookies", {
+              providerId: lama.providerId, uuid: lama.uuid, rawCookies,
+            });
+          } else {
+            await callCommand("add_account", {
+              providerId: "muse", alias: akun.name, proxyUrl: akun.proxyUrl ?? "",
+              timezone: "", rawCookies: rawCookies || undefined,
+            });
+          }
+        }
+        if (snapshot) syncViewModeFromSnapshot(snapshot);
+        cur.v2BackupReport = `Pulihkan JSON: ${rencana.laporan}` +
+          (rencana.perluLogin.length ? ` (perlu login: ${rencana.perluLogin.join(", ")})` : "");
+      }
+    } catch (err) {
+      cur.error = String(err instanceof Error ? err.message : err);
+    } finally {
+      cur.v2RestoreBusy = false; render();
+    }
   });
 
   document.querySelector("#sync-file-import-btn")?.addEventListener("click", async () => {

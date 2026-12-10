@@ -2,7 +2,7 @@
    Diimpor sesudah styles.css di main.ts sehingga menimpa palet basis lama.
    Aset logo: header emas yang sudah disetujui (lihat assets.ts /
    PANDUAN-ASET.md), latar ikon #0B0B0E. Font Cinzel (judul) / Spectral
-   (isi) dengan fallback serif — berkas font biner belum ikut repo. */
+   (isi) dengan fallback serif — Spectral biner ditanam data URI di fonts.css. */
 :root {
   --nazarick-black: #0b0b0e;
   --nazarick-gold: #c9a227;
@@ -50,3 +50,13 @@ h1, h2, h3, .stage-title, .rail-brand {
   background: #0b0b0e;
 }
 #nazarick-splash img { max-width: min(88vw, 640px); height: auto; }
+/* Header PROGRES / AGENDA: aset header emas Pandora dipakai apa adanya,
+   latarnya disamakan #0B0B0E agar menyatu dengan app. */
+.nazarick-header-progres, .nazarick-header-agenda,
+[data-nazarick-header="progres"], [data-nazarick-header="agenda"] {
+  background: #0B0B0E;
+}
+.nazarick-header-progres img, .nazarick-header-agenda img,
+[data-nazarick-header="progres"] img, [data-nazarick-header="agenda"] img {
+  display: block; max-width: 100%; height: auto; background: #0B0B0E;
+}
