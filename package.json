@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "web:build": "tsc && vite build --config vite.web.config.ts",
-    "test": "node scripts/test-v2-rules.mjs && node scripts/test-v2-acceptance.mjs",
+    "test": "node scripts/test-v2-rules.mjs && node scripts/test-v2-acceptance.mjs && node scripts/test-v2-panels.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

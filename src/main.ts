@@ -22,7 +22,8 @@ import "./nazarick-v2/fonts.css";
 import "./nazarick-v2/theme.css";
 import { parseBackupJson, buatCadanganJson, rencanaPulihkan } from "./nazarick-v2/backup.js";
 import { buatKursiUtas, verifikasiTujuan, targetMention } from "./nazarick-v2/thread-seat.js";
-import { HEADER_DEWAN_EMAS } from "./nazarick-v2/assets";
+import { HEADER_DEWAN_EMAS, HEADER_PROGRES_EMAS, HEADER_AGENDA_EMAS } from "./nazarick-v2/assets";
+import { KUNCI_PROGRES, KUNCI_AGENDA, parseProgres, parseAgenda, ringkasanProgres, bacaPanel } from "./nazarick-v2/panels.js";
 const splash = document.createElement("div");
 splash.id = "nazarick-splash";
 splash.innerHTML = `<img src="${HEADER_DEWAN_EMAS}" alt="Dewan Nazarick" />`;
@@ -1535,6 +1536,7 @@ let modalReturnStack: ModalMode[] = [];
 let optimisticSwitching: AccountKey | null = null;
 let busy = false;
 let viewMode: "provider" | "groups" = "provider";
+let panelNazarick: "progres" | "agenda" | null = null;
 let mobileGroupListOpen = false;
 type MobileTab = "messages" | "contacts" | "me";
 let mobileTab: MobileTab = "messages";
@@ -2647,6 +2649,48 @@ function getCloudSyncIndicator(state: ManagerSnapshot): {
   return null;
 }
 
+function renderPanelNazarick(): string {
+  if (!panelNazarick) return "";
+  const progres = panelNazarick === "progres";
+  const header = progres ? HEADER_PROGRES_EMAS : HEADER_AGENDA_EMAS;
+  const label = progres ? "PROGRES NAZARICK" : "AGENDA NAZARICK";
+  let isi = "";
+  if (progres) {
+    const kartu = bacaPanel(window.localStorage, KUNCI_PROGRES, parseProgres);
+    isi = kartu.length === 0
+      ? `<p class="nazarick-panel-kosong">Belum ada catatan PROGRES resmi. Kartu hanya tampil dari pembagian resmi Albedo, tidak diserok dari chat.</p>`
+      : kartu.map((k) => {
+          const r = ringkasanProgres(k);
+          const pct = r.total ? Math.round((r.selesai / r.total) * 100) : 0;
+          return `<article class="nazarick-kartu">
+            <h3>${escapeHtml(k.nama)}</h3>
+            <p class="nazarick-kartu-meta">Koordinator: ${escapeHtml(k.koordinator)} · ${escapeHtml(r.label)}</p>
+            <div class="nazarick-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+            <ul>${k.subTugas.map((st) => `<li><span>${escapeHtml(st.anggota)} — ${escapeHtml(st.tugas)}</span><strong class="${st.selesai ? "selesai" : "belum"}">${st.selesai ? "Selesai" : "Belum selesai"}</strong></li>`).join("")}</ul>
+            ${k.updateTerakhir ? `<p class="nazarick-kartu-meta">Update terakhir: ${escapeHtml(k.updateTerakhir)}</p>` : ""}
+            ${k.buktiUrl ? `<p><a href="${escapeHtml(k.buktiUrl)}" target="_blank" rel="noreferrer">Tautan bukti</a></p>` : ""}
+          </article>`;
+        }).join("");
+  } else {
+    const agenda = bacaPanel(window.localStorage, KUNCI_AGENDA, parseAgenda);
+    isi = agenda.length === 0
+      ? `<p class="nazarick-panel-kosong">Belum ada catatan AGENDA resmi. Butir hanya tampil dari catatan resmi, tidak diserok dari chat.</p>`
+      : agenda.map((a) => `<article class="nazarick-kartu">
+          <h3>${escapeHtml(a.judul)}</h3>
+          <p class="nazarick-kartu-meta">${[a.waktu, a.penanggungJawab].filter(Boolean).map(escapeHtml).join(" · ")}</p>
+          ${a.catatan ? `<p>${escapeHtml(a.catatan)}</p>` : ""}
+          <strong class="${a.selesai ? "selesai" : "belum"}">${a.selesai ? "Selesai" : "Belum selesai"}</strong>
+        </article>`).join("");
+  }
+  return `<section class="nazarick-panel" aria-label="${label}">
+    <div class="nazarick-panel-head ${progres ? "nazarick-header-progres" : "nazarick-header-agenda"}" data-nazarick-header="${panelNazarick}">
+      <img src="${header}" alt="${label}" />
+      <button type="button" class="nazarick-panel-tutup" data-tutup-panel aria-label="Tutup panel">×</button>
+    </div>
+    <div class="nazarick-panel-isi">${isi}</div>
+  </section>`;
+}
+
 function renderDesktopLeftRail(state: ManagerSnapshot): string {
   const enabledProviders = new Set(state.providers.filter((p) => p.enabled).map((p) => p.id));
   const anyGroupNeedsAuth = state.groupChats.some(groupHasNeedsAuth);
@@ -2686,6 +2730,14 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
             ${ICON_NOTEBOOK}
           </span>
           <span class="wx-rail-label">${tHtml("笔记本")}</span>
+        </button>
+        <button class="wx-rail-btn ${panelNazarick === "progres" ? "active" : ""}" data-panel-nazarick="progres" title="PROGRES" type="button">
+          <span class="wx-rail-icon">${ICON_NOTEBOOK}</span>
+          <span class="wx-rail-label">PROGRES</span>
+        </button>
+        <button class="wx-rail-btn ${panelNazarick === "agenda" ? "active" : ""}" data-panel-nazarick="agenda" title="AGENDA" type="button">
+          <span class="wx-rail-icon">${ICON_NOTEBOOK}</span>
+          <span class="wx-rail-label">AGENDA</span>
         </button>
       </nav>
       <div class="wx-rail-footer">
@@ -11023,6 +11075,7 @@ function render(): void {
           ${renderGroupRightStage(snapshot)}
           ${renderDesktopNoticeToast(snapshot)}
           ${renderDownloadToast()}
+          ${renderPanelNazarick()}
           ${renderModal(snapshot, provider)}
         </div>
       `;
@@ -11045,6 +11098,14 @@ function render(): void {
               <span class="mobile-nav-icon">${ICON_CONTACTS}</span>
               <span class="mobile-nav-label">${tHtml("联系人")}</span>
             </button>
+            <button class="mobile-nav-item ${panelNazarick === "progres" ? "active" : ""}" data-panel-nazarick="progres" type="button">
+              <span class="mobile-nav-icon">${ICON_NOTEBOOK}</span>
+              <span class="mobile-nav-label">PROGRES</span>
+            </button>
+            <button class="mobile-nav-item ${panelNazarick === "agenda" ? "active" : ""}" data-panel-nazarick="agenda" type="button">
+              <span class="mobile-nav-icon">${ICON_NOTEBOOK}</span>
+              <span class="mobile-nav-label">AGENDA</span>
+            </button>
             <button class="mobile-nav-item ${mobileTab === "me" ? "active" : ""}" data-mobile-tab="me" type="button">
               <span class="mobile-nav-icon">${ICON_ME}${hasAppUpdate ? `<span class="update-dot" aria-hidden="true"></span>` : ""}</span>
               <span class="mobile-nav-label">${tHtml("我")}</span>
@@ -11052,6 +11113,7 @@ function render(): void {
           </nav>
           ${renderDesktopNoticeToast(snapshot)}
           ${renderDownloadToast()}
+          ${renderPanelNazarick()}
           ${renderModal(snapshot, provider)}
         </div>
       `;
@@ -11065,7 +11127,8 @@ function render(): void {
         ${renderDesktopStageArea(snapshot, provider, isGroupsView)}
         ${renderDesktopNoticeToast(snapshot)}
         ${renderDownloadToast()}
-        ${renderModal(snapshot, provider)}
+        ${renderPanelNazarick()}
+          ${renderModal(snapshot, provider)}
       </div>
     `;
     applyDesktopSidebarDom(false);
@@ -11354,6 +11417,18 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       desktopQuickMenuOpen = false;
       rerenderPreservingScroll();
     });
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-panel-nazarick]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.panelNazarick as "progres" | "agenda" | undefined;
+      panelNazarick = panelNazarick === next ? null : (next ?? null);
+      render();
+    });
+  });
+  document.querySelector("[data-tutup-panel]")?.addEventListener("click", () => {
+    panelNazarick = null;
+    render();
   });
 
   document.querySelectorAll<HTMLElement>("[data-chat-filter]").forEach((btn) => {
