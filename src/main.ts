@@ -2578,7 +2578,7 @@ async function openCommunityModal(force = false): Promise<void> {
 }
 
 function renderAppLogoSvg(className: string): string {
-  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="叠号" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
+  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="Nazarick" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
 }
 
 function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
@@ -5875,6 +5875,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       <label class="setting-row" for="modal-language-select">
         <span class="setting-label">${tHtml("界面语言")}</span>
         <select id="modal-language-select" class="modal-input setting-select">
+          <option value="id" lang="id" ${getLanguage() === "id" ? "selected" : ""}>Bahasa Indonesia</option>
           <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
           <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
         </select>
@@ -6544,7 +6545,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       `;
     } else if (kModal.tab === "skills") {
       const presetsHtml = GROUP_SKILL_PRESETS.map((p, idx) => {
-        const added = kModal.skillsDraft.some((s) => s.name === p.name);
+        const added = kModal.skillsDraft.some((s) => s.name === p.name || s.name === t(p.name));
         return `<button class="skill-preset-chip" data-add-skill-preset="${idx}" type="button" title="${escapeHtml(t(p.description))}" ${saving || added ? "disabled" : ""}>${added ? "✓" : "+"} ${escapeHtml(t(p.name))}</button>`;
       }).join("");
 
@@ -9813,7 +9814,7 @@ function isAsciiWordChar(ch: string | undefined): boolean {
   return Boolean(ch && /^[A-Za-z0-9_]$/.test(ch));
 }
 
-const ALL_MENTION_KEYWORDS = ["全体成员", "所有人", "全体", "all"];
+const ALL_MENTION_KEYWORDS = ["全体成员", "所有人", "全体", "all", "semua"];
 
 function memberProviderTag(providerId: string): string {
   if (providerId === "muse") return "Muse";
@@ -12797,7 +12798,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
           {
             label: t("全体成员"),
             sub: t("向全部有效成员转发"),
-            insert: getLanguage() === "en" ? "all" : "全体成员",
+            insert: getLanguage() === "en" ? "all" : getLanguage() === "id" ? "semua" : "全体成员",
           },
           ...groupByMemberCategory(
             state,
@@ -16830,7 +16831,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       const idx = Number(btn.dataset.addSkillPreset ?? "-1");
       const preset = GROUP_SKILL_PRESETS[idx];
       if (!preset) return;
-      if (modal.skillsDraft.some((s) => s.name === preset.name)) return;
+      if (modal.skillsDraft.some((s) => s.name === preset.name || s.name === t(preset.name))) return;
       if (modal.skillsDraft.length >= 30) {
         modal.error = t("单个群聊最多支持 30 个共享技能");
         render();
@@ -16838,9 +16839,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       }
       modal.skillsDraft.push({
         id: `skill_${Date.now()}_${idx}`,
-        name: preset.name,
-        description: preset.description,
-        content: preset.content,
+        name: t(preset.name),
+        description: t(preset.description),
+        content: t(preset.content),
         enabled: true,
       });
       modal.error = undefined;
