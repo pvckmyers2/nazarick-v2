@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "web:build": "tsc && vite build --config vite.web.config.ts",
+    "build": "node scripts/generate-nazarick-assets.mjs && tsc && vite build",
+    "assets": "node scripts/generate-nazarick-assets.mjs",
+    "web:build": "node scripts/generate-nazarick-assets.mjs && tsc && vite build --config vite.web.config.ts",
     "test": "node scripts/test-v2-rules.mjs && node scripts/test-v2-acceptance.mjs && node scripts/test-v2-panels.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
