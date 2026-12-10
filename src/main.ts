@@ -18,6 +18,13 @@ function localizeAccountAlias(alias: string | null | undefined): string {
   return clean === "已登录账号" ? t("已登录账号") : (alias ?? "");
 }
 import "./styles.css";
+import "./nazarick-v2/theme.css";
+import { HEADER_DEWAN_EMAS } from "./nazarick-v2/assets";
+const splash = document.createElement("div");
+splash.id = "nazarick-splash";
+splash.innerHTML = `<img src="${HEADER_DEWAN_EMAS}" alt="Dewan Nazarick" />`;
+document.body.appendChild(splash);
+setTimeout(() => splash.remove(), 900);
 import type {
   AccountKey,
   AccountRecord,

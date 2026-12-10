@@ -1,6 +1,7 @@
 import { english } from "./locales/en";
+import { indonesian } from "./locales/id";
 
-export type AppLanguage = "zh-CN" | "en";
+export type AppLanguage = "id" | "zh-CN" | "en";
 
 const LANGUAGE_STORAGE_KEY = "maam_language";
 const translations: Readonly<Record<string, string>> = english;
@@ -8,15 +9,15 @@ const translations: Readonly<Record<string, string>> = english;
 function loadLanguage(): AppLanguage {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === "zh-CN" || saved === "en") return saved;
+    if (saved === "id" || saved === "zh-CN" || saved === "en") return saved;
   } catch {
   }
-  return /^zh(?:-|$)/i.test(navigator.language) ? "zh-CN" : "en";
+  return "id"; // Nazarick v2: Bahasa Indonesia bawaan
 }
 
 let language = loadLanguage();
 document.documentElement.lang = language;
-document.title = language === "en" ? "叠号 · AI Account Manager" : "叠号";
+document.title = "Nazarick";
 
 export function getLanguage(): AppLanguage {
   return language;
@@ -25,7 +26,7 @@ export function getLanguage(): AppLanguage {
 export function setLanguage(next: AppLanguage): void {
   language = next;
   document.documentElement.lang = next;
-  document.title = next === "en" ? "叠号 · AI Account Manager" : "叠号";
+  document.title = "Nazarick";
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
   } catch {
@@ -51,12 +52,14 @@ function interpolate(message: string, values: MessageValue[]): string {
 }
 
 export function t(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? translations[source] : source;
+  const table = language === "id" ? indonesian : language === "en" ? translations : null;
+  const message = table && Object.hasOwn(table, source) ? table[source] : source;
   return interpolate(message, values);
 }
 
 export function tHtml(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? escapeHtml(translations[source]) : source;
+  const table = language === "id" ? indonesian : language === "en" ? translations : null;
+  const message = table && Object.hasOwn(table, source) ? escapeHtml(table[source]) : source;
   return interpolate(message, values);
 }
 

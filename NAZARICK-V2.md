@@ -67,5 +67,7 @@ Pengingat deadline, pencarian ARSIP/TUGAS/PROGRES, dan Mode Sesi Audiensi.
 
 ## Status
 
-Fondasi awal. Belum ada build Android/web v2 yang teruji di perangkat;
-jangan klaim selesai sebelum bukti perangkat ada.
+Tahap 2 identitas & tema dikerjakan: nama/package Nazarick v2, tema Emas
+terhubung, Cadangan/Pulihkan + kursi utas sebagai modul teruji, build web +
+frontend sukses. Belum ada APK/screenshot perangkat; jangan klaim selesai
+sebelum bukti perangkat ada.

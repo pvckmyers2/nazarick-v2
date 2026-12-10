@@ -10,11 +10,22 @@ Rencana singkat disetujui 17:54 WIB (daftar ubah + tambah dari Albedo).
 - Token desain Nazarick Emas.
 Gerbang bukti: uji aturan lolos; isi repo terbaca kembali dari GitHub.
 
-## Tahap 2 — Identitas & tema
-- Nama app, package Android baru, ikon emblem emas tanpa teks, splash,
-  header DEWAN NAZARICK/TUGAS/ARSIP, UI Bahasa Indonesia.
-- Kartu Anggota Nazarick (nama, lantai, kesiapan).
-Gerbang bukti: build Android sukses + screenshot perangkat.
+## Tahap 2 — Identitas & tema (dikerjakan 10 Des 2026)
+- Identitas: Nazarick, package com.pvckmyers2.nazarickv2, UI Bahasa
+  Indonesia bawaan (src/locales/id.ts dari app lama).
+- Tema Nazarick Emas terhubung ke variabel tampilan (theme.css diimpor
+  sesudah styles.css); splash header emas yang sudah disetujui
+  (PANDUAN-ASET.md) dipakai ulang sebagai data URI (assets.ts), latar
+  ikon #0B0B0E, Cinzel/Spectral dengan fallback serif.
+- Cadangan/Pulihkan sejak awal: src/nazarick-v2/backup.js (JSON
+  nazarick-backup v1 + .maam tempel teks, tanpa rahasia di repo).
+- Kursi utas per anggota: src/nazarick-v2/thread-seat.js (binding tetap,
+  verifikasi tujuan sebelum kirim, gagal terlihat).
+- Uji penerimaan pola gagal lama + audit Tingkat 1 butir 5:
+  scripts/test-v2-acceptance.mjs.
+Gerbang bukti: test aturan + penerimaan lolos, build web + frontend
+sukses. Belum: APK/screenshot perangkat, ikon PNG biner, font biner,
+literal Mandarin sisa di main.ts, Kartu Anggota.
 
 ## Tahap 3 — Ruang Dewan satu basis
 - Akun terpisah, grup Dewan Nazarick + Pleiades, mention per anggota,
